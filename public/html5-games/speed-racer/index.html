@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Speed Racer</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: Arial, sans-serif;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: linear-gradient(#333, #111);
+      border: 3px solid #fff;
+    }
+    #ui {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: white;
+      font-size: 20px;
+      background: rgba(0,0,0,0.5);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    #menu {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      text-align: center;
+      background: rgba(0,0,0,0.7);
+      padding: 20px;
+      border-radius: 10px;
+      display: none;
+    }
+    #menu button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    Coins: <span id="coins">0</span> | Car: <span id="carName">Basic</span> | Level: <span id="level">1</span>
+  </div>
+  <div id="menu">
+    <h1>Speed Racer</h1>
+    <p>Select your car and start racing!</p>
+    <button onclick="startGame()">Start Game</button>
+  </div>
+  <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let coins = 0;
+    let currentCar = 0;
+    let level = 1;
+    let gameRunning = false;
+
+    const cars = [
+      {name:"Basic", speed:5, price:0},
+      {name:"Speedster", speed:6, price:100},
+      {name:"Turbo", speed:7, price:200},
+      {name:"Nitro", speed:8, price:300},
+      {name:"Blazer", speed:9, price:400},
+      {name:"Phantom", speed:10, price:500},
+      {name:"Storm", speed:11, price:600},
+      {name:"Inferno", speed:12, price:700},
+      {name:"Shadow", speed:13, price:800},
+      {name:"Venom", speed:14, price:900},
+      {name:"Titan", speed:15, price:1000},
+      {name:"Falcon", speed:16, price:1200},
+      {name:"Dragon", speed:17, price:1400},
+      {name:"Beast", speed:18, price:1600},
+      {name:"Legend", speed:20, price:2000}
+    ];
+
+    let player = {x:canvas.width/2, y:canvas.height-120, w:50, h:100, speed:cars[currentCar].speed};
+    let obstacles = [];
+    let keys = {};
+
+    window.addEventListener("keydown", e => keys[e.key]=true);
+    window.addEventListener("keyup", e => keys[e.key]=false);
+
+    function spawnObstacle() {
+      let x = Math.random() * (canvas.width-50);
+      obstacles.push({x:x, y:-100, w:50, h:100, speed:level+2});
+    }
+
+    function update() {
+      if(!gameRunning) return;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      // Track background
+      ctx.fillStyle = "#222";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // Player car
+      ctx.fillStyle="red";
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+
+      // Controls
+      if(keys["ArrowLeft"] && player.x>0) player.x -= player.speed;
+      if(keys["ArrowRight"] && player.x<canvas.width-player.w) player.x += player.speed;
+
+      // Obstacles
+      ctx.fillStyle="white";
+      obstacles.forEach(o=>{
+        o.y += o.speed;
+        ctx.fillRect(o.x,o.y,o.w,o.h);
+
+        // Collision
+        if(o.x < player.x+player.w && o.x+o.w > player.x && o.y < player.y+player.h && o.y+o.h > player.y){
+          alert("Crashed! Restarting level...");
+          resetLevel();
+        }
+
+        // Passed obstacle
+        if(o.y>canvas.height){
+          coins+=10;
+          document.getElementById("coins").innerText=coins;
+        }
+      });
+
+      requestAnimationFrame(update);
+    }
+
+    function resetLevel(){
+      obstacles=[];
+      player.x=canvas.width/2;
+      coins=0;
+      level=1;
+      document.getElementById("coins").innerText=coins;
+      document.getElementById("level").innerText=level;
+    }
+
+    function startGame(){
+      document.getElementById("menu").style.display="none";
+      gameRunning=true;
+      setInterval(spawnObstacle,2000);
+      update();
+    }
+
+    // Show menu at start
+    document.getElementById("menu").style.display="block";
+  </script>
+</body>
+</html>
